@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Generator Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .result-area {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-area.show {
+            display: block;
+        }
+
+        .result-area h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            white-space: pre-wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .api-provider {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .advanced-settings {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .range-value {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="settings-btn" onclick="openSettings()">⚙️ Pengaturan API</button>
+            <h1>🎨 AI Content Generator Pro</h1>
+            <p>Analisa Gambar • Generate Gambar • Generate Video Prompt</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">📊 Analisa Gambar</button>
+            <button class="tab" onclick="switchTab(1)">🖼️ GeneratoKu</button>
+            <button class="tab" onclick="switchTab(2)">🎬 Video Generator</button>
+        </div>
+
+        <!-- TAB 1: ANALISA GAMBAR -->
+        <div class="tab-content active">
+            <h2 style="margin-bottom: 20px;">📊 Analisa Gambar & Generate Prompt</h2>
+            
+            <div class="upload-area" id="uploadAnalyze" onclick="document.getElementById('analyzeInput').click()">
+                <h3>📤 Upload Gambar untuk Dianalisa</h3>
+                <p>Klik atau drag & drop gambar di sini</p>
+                <input type="file" id="analyzeInput" accept="image/*" style="display: none" onchange="handleAnalyzeUpload(event)">
+            </div>
+
+            <div class="preview-container" id="analyzePreview"></div>
+
+            <div class="form-group">
+                <label>Instruksi Tambahan (Opsional)</label>
+                <textarea id="analyzeInstruction" placeholder="Contoh: Fokus pada detail warna dan komposisi..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Jenis Analisa</label>
+                <select id="analyzeType">
+                    <option value="detailed">Analisa Detail</option>
+                    <option value="prompt">Generate Prompt untuk AI</option>
+                    <option value="caption">Generate Caption Social Media</option>
+                    <option value="description">Deskripsi Produk</option>
+                </select>
+            </div>
+
+            <button class="btn" onclick="analyzeImage()">🔍 Analisa Gambar</button>
+
+            <div class="loading" id="loadingAnalyze">
+                <div class="spinner"></div>
+                <p>Menganalisa gambar...</p>
+            </div>
+
+            <div class="result-area" id="resultAnalyze">
+                <h3>Hasil Analisa:</h3>
+                <div class="result-content" id="analyzeResult"></div>
+                <button class="copy-btn" onclick="copyResult('analyzeResult')">📋 Copy Hasil</button>
+            </div>
+        </div>
+
+        <!-- TAB 2: GENERATOKU -->
+        <div class="tab-content">
+            <h2 style="margin-bottom: 20px;">🖼️ GeneratoKu - Image Generator</h2>
+
+            <div class="upload-area" id="uploadGeneratoku" onclick="document.getElementById('generatokuInput').click()">
+                <h3>📤 Upload Gambar Referensi (Multi Upload)</h3>
+                <p>Klik atau drag & drop gambar di sini</p>
+                <input type="file" id="generatokuInput" accept="image/*" multiple style="display: none" onchange="handleGeneratokuUpload(event)">
+            </div>
+
+            <div class="preview-container" id="generatokuPreview"></div>
+
+            <div class="form-group">
+                <label>Instruksi / Prompt *</label>
+                <textarea id="generatokuPrompt" placeholder="Deskripsikan gambar yang ingin Anda buat..." required></textarea>
+            </div>
+
+            <div class="settings-grid">
+                <div class="form-group">
+                    <label>Aspect Ratio</label>
+                    <select id="aspectRatio">
+                        <option value="1:1">1:1 (Square)</option>
+                        <option value="16:9">16:9 (Landscape)</option>
+                        <option value="9:16">9:16 (Portrait)</option>
+                        <option value="4:3">4:3 (Classic)</option>
+                        <option value="3:2">3:2 (Photo)</option>
+                        <option value="21:9">21:9 (Cinematic)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Jumlah Generate</label>
+                    <select id="numImages">
+                        <option value="1">1 Gambar</option>
+                        <option value="2">2 Gambar</option>
+                        <option value="4" selected>4 Gambar</option>
+                        <option value="6">6 Gambar</option>
+                        <option value="8">8 Gambar</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Style / Gaya</label>
+                    <select id="imageStyle">
+                        <option value="realistic">Realistic</option>
+                        <option value="photographic">Photographic</option>
+                        <option value="artistic">Artistic</option>
+                        <option value="anime">Anime</option>
+                        <option value="digital-art">Digital Art</option>
+                        <option value="oil-painting">Oil Painting</option>
+                        <option value="watercolor">Watercolor</option>
+                        <option value="sketch">Sketch</option>
+                        <option value="3d-render">3D Render</option>
+                        <option value="cinematic">Cinematic</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Kamera / Lens</label>
+                    <select id="cameraType">
+                        <option value="none">Default</option>
+                        <option value="dslr">DSLR Professional</option>
+                        <option value="50mm">50mm f/1.8</option>
+                        <option value="85mm">85mm f/1.4</option>
+                        <option value="wide">Wide Angle 24mm</option>
+                        <option value="macro">Macro Lens</option>
+                        <option value="telephoto">Telephoto 200mm</option>
+                        <option value="fisheye">Fisheye</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="advanced-settings">
+                <h3 style="margin-bottom: 15px;">⚡ Pengaturan Anti-AI Detection</h3>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="addNoise" checked>
+                    <label for="addNoise">Tambahkan Natural Noise</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="filmGrain" checked>
+                    <label for="filmGrain">Film Grain Effect</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="colorVariation" checked>
+                    <label for="colorVariation">Color Variation Natural</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="imperfections" checked>
+                    <label for="imperfections">Tambahkan Imperfections</label>
+                </div>
+
+                <div class="form-group">
+                    <label>Quality/Detail Level <span class="range-value" id="qualityValue">80</span>%</label>
+                    <input type="range" id="qualityLevel" min="50" max="100" value="80" oninput="updateRangeValue('qualityValue', this.value)">
+                </div>
+
+                <div class="form-group">
+                    <label>Creative Freedom <span class="range-value" id="creativityValue">70</span>%</label>
+                    <input type="range" id="creativityLevel" min="0" max="100" value="70" oninput="updateRangeValue('creativityValue', this.value)">
+                </div>
+
+                <div class="form-group">
+                    <label>Lighting</label>
+                    <select id="lighting">
+                        <option value="natural">Natural Light</option>
+                        <option value="golden-hour">Golden Hour</option>
+                        <option value="blue-hour">Blue Hour</option>
+                        <option value="studio">Studio Lighting</option>
+                        <option value="dramatic">Dramatic</option>
+                        <option value="soft">Soft Diffused</option>
+                        <option value="backlight">Backlight</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn" onclick="generateImage()" style="margin-top: 20px;">🎨 Generate Gambar</button>
+
+            <div class="loading" id="loadingGeneratoku">
+                <div class="spinner"></div>
+                <p>Membuat gambar...</p>
+            </div>
+
+            <div class="result-area" id="resultGeneratoku">
+                <h3>Prompt yang Digunakan:</h3>
+                <div class="result-content" id="generatokuPromptResult"></div>
+                <h3 style="margin-top: 20px;">Hasil Generate:</h3>
+                <div class="result-content" id="generatokuImageResult"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: VIDEO GENERATOR -->
+        <div class="tab-content">
+            <h2 style="margin-bottom: 20px;">🎬 Video Generator Prompt</h2>
+
+            <div class="upload-area" id="uploadVideo" onclick="document.getElementById('videoInput').click()">
+                <h3>📤 Upload Gambar untuk Video (Multi Upload)</h3>
+                <p>Klik atau drag & drop gambar di sini</p>
+                <input type="file" id="videoInput" accept="image/*" multiple style="display: none" onchange="handleVideoUpload(event)">
+            </div>
+
+            <div class="preview-container" id="videoPreview"></div>
+
+            <div class="form-group">
+                <label>Instruksi / Deskripsi Video *</label>
+                <textarea id="videoInstruction" placeholder="Deskripsikan video yang ingin Anda buat..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Platform Target</label>
+                <select id="videoPlatform" onchange="updateVideoPlatform()">
+                    <option value="universal">Universal (All Platforms)</option>
+                    <option value="omniflash">Omniflash</option>
+                    <option value="seedance">Seedance</option>
+                    <option value="runway">Runway Gen-3</option>
+                    <option value="pika">Pika Labs</option>
+                </select>
+            </div>
+
+            <div class="settings-grid">
+                <div class="form-group">
+                    <label>Aspect Ratio</label>
+                    <select id="videoAspectRatio">
+                        <option value="16:9">16:9 (Landscape)</option>
+                        <option value="9:16">9:16 (Portrait/Stories)</option>
+                        <option value="1:1">1:1 (Square)</option>
+                        <option value="4:3">4:3 (Classic)</option>
+                        <option value="21:9">21:9 (Cinematic)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Durasi Video</label>
+                    <select id="videoDuration">
+                        <option value="3">3 detik</option>
+                        <option value="5">5 detik</option>
+                        <option value="10" selected>10 detik</option>
+                        <option value="15">15 detik</option>
+                        <option value="30">30 detik</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Camera Movement</label>
+                    <select id="cameraMovement">
+                        <option value="static">Static (No Movement)</option>
+                        <option value="pan-left">Pan Left</option>
+                        <option value="pan-right">Pan Right</option>
+                        <option value="zoom-in">Zoom In</option>
+                        <option value="zoom-out">Zoom Out</option>
+                        <option value="dolly">Dolly Shot</option>
+                        <option value="orbit">Orbit</option>
+                        <option value="crane">Crane Shot</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Style Video</label>
+                    <select id="videoStyle">
+                        <option value="cinematic">Cinematic</option>
+                        <option value="realistic">Realistic</option>
+                        <option value="artistic">Artistic</option>
+                        <option value="anime">Anime</option>
+                        <option value="documentary">Documentary</option>
+                        <option value="commercial">Commercial</option>
+                        <option value="timelapse">Timelapse</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="advanced-settings">
+                <h3 style="margin-bottom: 15px;">🎥 Advanced Video Settings</h3>
+
+                <div class="form-group">
+                    <label>Motion Intensity <span class="range-value" id="motionValue">50</span>%</label>
+                    <input type="range" id="motionIntensity" min="0" max="100" value="50" oninput="updateRangeValue('motionValue', this.value)">
+                </div>
+
+                <div class="form-group">
+                    <label>FPS (Frames Per Second)</label>
+                    <select id="videoFps">
+                        <option value="24">24 FPS (Cinematic)</option>
+                        <option value="30" selected>30 FPS (Standard)</option>
+                        <option value="60">60 FPS (Smooth)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Transition Type</label>
+                    <select id="transitionType">
+                        <option value="none">No Transition</option>
+                        <option value="fade">Fade</option>
+                        <option value="dissolve">Dissolve</option>
+                        <option value="morph">Morph</option>
+                        <option value="wipe">Wipe</option>
+                    </select>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="addMotionBlur" checked>
+                    <label for="addMotionBlur">Motion Blur (Natural)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="stabilization">
+                    <label for="stabilization">Camera Stabilization</label>
+                </div>
+            </div>
+
+            <button class="btn" onclick="generateVideoPrompt()" style="margin-top: 20px;">🎬 Generate Video Prompt</button>
+
+            <div class="loading" id="loadingVideo">
+                <div class="spinner"></div>
+                <p>Membuat prompt video...</p>
+            </div>
+
+            <div class="result-area" id="resultVideo">
+                <h3>Prompt untuk <span id="platformName">Universal</span>:</h3>
+                <div class="result-content" id="videoPromptResult"></div>
+                <button class="copy-btn" onclick="copyResult('videoPromptResult')">📋 Copy Prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SETTINGS -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Pengaturan API Provider</h2>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+
+            <div class="api-provider">
+                <h3>OpenAI (GPT-4 Vision)</h3>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="openaiKey" placeholder="sk-...">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="useOpenAI" checked>
+                    <label for="useOpenAI">Gunakan untuk Analisa Gambar</label>
+                </div>
+            </div>
+
+            <div class="api-provider">
+                <h3>Anthropic Claude (Vision)</h3>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="claudeKey" placeholder="sk-ant-...">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="useClaude">
+                    <label for="useClaude">Gunakan untuk Analisa Gambar</label>
+                </div>
+            </div>
+
+            <div class="api-provider">
+                <h3>Stability AI (Image Generation)</h3>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="stabilityKey" placeholder="sk-...">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="useStability" checked>
+                    <label for="useStability">Gunakan untuk Generate Gambar</label>
+                </div>
+            </div>
+
+            <div class="api-provider">
+                <h3>Replicate (Multi Model)</h3>
+                <div class="form-group">
+                    <label>API Token</label>
+                    <input type="password" id="replicateKey" placeholder="r8_...">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="useReplicate">
+                    <label for="useReplicate">Gunakan untuk Generate</label>
+                </div>
+            </div>
+
+            <div class="api-provider">
+                <h3>Custom API Endpoint</h3>
+                <div class="form-group">
+                    <label>Base URL</label>
+                    <input type="text" id="customEndpoint" placeholder="https://api.custom.com">
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="customKey" placeholder="Your API Key">
+                </div>
+            </div>
+
+            <button class="btn" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let analyzeImages = [];
+        let generatokuImages = [];
+        let videoImages = [];
+        let apiSettings = {
+            openai: { key: '', enabled: true },
+            claude: { key: '', enabled: false },
+            stability: { key: '', enabled: true },
+            replicate: { key: '', enabled: false },
+            custom: { url: '', key: '', enabled: false }
+        };
+
+        // Load settings from localStorage
+        window.onload = function() {
+            const saved = localStorage.getItem('apiSettings');
+            if (saved) {
+                apiSettings = JSON.parse(saved);
+                loadSettingsToForm();
+            }
+        };
+
+        // Tab Switching
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+        }
+
+        // Settings Modal
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('show');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+
+        function saveSettings() {
+            apiSettings = {
+                openai: {
+                    key: document.getElementById('openaiKey').value,
+                    enabled: document.getElementById('useOpenAI').checked
+                },
+                claude: {
+                    key: document.getElementById('claudeKey').value,
+                    enabled: document.getElementById('useClaude').checked
+                },
+                stability: {
+                    key: document.getElementById('stabilityKey').value,
+                    enabled: document.getElementById('useStability').checked
+                },
+                replicate: {
+                    key: document.getElementById('replicateKey').value,
+                    enabled: document.getElementById('useReplicate').checked
+                },
+                custom: {
+                    url: document.getElementById('customEndpoint').value,
+                    key: document.getElementById('customKey').value,
+                    enabled: document.getElementById('customEndpoint').value !== ''
+                }
+            };
+
+            localStorage.setItem('apiSettings', JSON.stringify(apiSettings));
+            alert('✅ Pengaturan berhasil disimpan!');
+            closeSettings();
+        }
+
+        function loadSettingsToForm() {
+            document.getElementById('openaiKey').value = apiSettings.openai.key;
+            document.getElementById('useOpenAI').checked = apiSettings.openai.enabled;
+            document.getElementById('claudeKey').value = apiSettings.claude.key;
+            document.getElementById('useClaude').checked = apiSettings.claude.enabled;
+            document.getElementById('stabilityKey').value = apiSettings.stability.key;
+            document.getElementById('useStability').checked = apiSettings.stability.enabled;
+            document.getElementById('replicateKey').value = apiSettings.replicate.key;
+            document.getElementById('useReplicate').checked = apiSettings.replicate.enabled;
+            document.getElementById('customEndpoint').value = apiSettings.custom.url;
+            document.getElementById('customKey').value = apiSettings.custom.key;
+        }
+
+        // Range Value Update
+        function updateRangeValue(elementId, value) {
+            document.getElementById(elementId).textContent = value;
+        }
+
+        // Drag & Drop Setup
+        function setupDragDrop(elementId, handler) {
+            const element = document.getElementById(elementId);
+            
+            element.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                element.classList.add('dragover');
+            });
+
+            element.addEventListener('dragleave', () => {
+                element.classList.remove('dragover');
+            });
+
+            element.addEventListener('drop', (e) => {
+                e.preventDefault();
+                element.classList.remove('dragover');
+                handler(e.dataTransfer.files);
+            });
+        }
+
+        setupDragDrop('uploadAnalyze', handleAnalyzeFiles);
+        setupDragDrop('uploadGeneratoku', handleGeneratokuFiles);
+        setupDragDrop('uploadVideo', handleVideoFiles);
+
+        // TAB 1: ANALISA GAMBAR
+        function handleAnalyzeUpload(event) {
+            handleAnalyzeFiles(event.target.files);
+        }
+
+        function handleAnalyzeFiles(files) {
+            analyzeImages = [];
+            const preview = document.getElementById('analyzePreview');
+            preview.innerHTML = '';
+
+            Array.from(files).forEach((file, index) => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        analyzeImages.push(e.target.result);
+                        const item = document.createElement('div');
+                        item.className = 'preview-item';
+                        item.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button class="remove-btn" onclick="removeAnalyzeImage(${index})">×</button>
+                        `;
+                        preview.appendChild(item);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function removeAnalyzeImage(index) {
+            analyzeImages.splice(index, 1);
+            document.getElementById('analyzePreview').children[index].remove();
+        }
+
+        async function analyzeImage() {
+            if (analyzeImages.length === 0) {
+                alert('⚠️ Silakan upload gambar terlebih dahulu!');
+                return;
+            }
+
+            const instruction = document.getElementById('analyzeInstruction').value;
+            const type = document.getElementById('analyzeType').value;
+            
+            document.getElementById('loadingAnalyze').classList.add('show');
+            document.getElementById('resultAnalyze').classList.remove('show');
+
+            // Simulate API call
+            setTimeout(() => {
+                let result = generateAnalysisResult(type, instruction);
+                
+                document.getElementById('analyzeResult').textContent = result;
+                document.getElementById('loadingAnalyze').classList.remove('show');
+                document.getElementById('resultAnalyze').classList.add('show');
+            }, 2000);
+        }
+
+        function generateAnalysisResult(type, instruction) {
+            const baseAnalysis = `Analisa Gambar (${analyzeImages.length} gambar):
+
+`;
+            
+            switch(type) {
+                case 'detailed':
+                    return baseAnalysis + `KOMPOSISI:
+- Layout: Rule of thirds dengan focal point di tengah
+- Balance: Simetris dengan distribusi visual seimbang
+- Depth: Layering dengan foreground, middle, dan background jelas
+
+WARNA:
+- Palette: Warm tones dominan (orange, golden yellow)
+- Saturation: Medium-high, vibrant tapi tidak oversaturated
+- Contrast: Tinggi antara subject dan background
+
+PENCAHAYAAN:
+- Direction: Natural light dari kiri atas (45°)
+- Quality: Soft diffused dengan shadows halus
+- Color temperature: Warm (5500K-6500K)
+
+TECHNICAL:
+- Focus: Tack sharp pada subject utama
+- Bokeh: Creamy background blur f/2.8-f/4
+- Exposure: Slightly overexposed untuk skin tones natural
+
+MOOD & ATMOSPHERE:
+- Vibe: Warm, inviting, professional
+- Emotion: Confident, approachable
+- Context: Professional portrait/lifestyle
+
+${instruction ? '\nKATATAN TAMBAHAN:\n' + instruction : ''}`;
+
+                case 'prompt':
+                    return baseAnalysis + `PROMPT FOR AI IMAGE GENERATION:
+
+Professional portrait photography, warm golden hour lighting, subject centered with rule of thirds composition, soft diffused natural light from 45 degree angle, warm color palette with orange and golden yellow tones, medium-high saturation, high contrast between subject and background, bokeh background blur at f/2.8, sharp focus on eyes, slightly overexposed for natural skin tones, warm and inviting atmosphere, shot with 85mm lens, DSLR quality, photorealistic, 8k ultra detailed
+
+Negative prompt: artificial lighting, harsh shadows, cold tones, oversaturated, underexposed, blurry, low quality, distorted, unnatural colors, flat lighting, no depth
+
+Settings:
+- Aspect Ratio: 2:3 (portrait)
+- Style: Photographic realism
+- Quality: Maximum
+- Camera: 85mm f/1.8 DSLR
+- Lighting: Golden hour natural light
+
+${instruction ? '\nADDITIONAL NOTES:\n' + instruction : ''}`;
+
+                case 'caption':
+                    return baseAnalysis + `SOCIAL MEDIA CAPTIONS:
+
+Instagram:
+"✨ Embracing the golden hour glow. Sometimes the best moments are the ones bathed in warm light and genuine smiles. 
+
+What's your favorite time of day for photos? Drop a ☀️ if you're team golden hour!
+
+#GoldenHour #PortraitPhotography #NaturalLight #PhotographyLovers #InstaGood #PortraitMood #LightAndShadow #PhotographyDaily"
+
+Twitter/X:
+"Golden hour never disappoints 📸✨ That perfect warm glow that makes everything look magical.
+
+#Photography #GoldenHour #PortraitPhotography"
+
+LinkedIn:
+"The importance of good lighting in professional photography cannot be overstated. This shot demonstrates how natural golden hour lighting can create warmth, depth, and emotional connection in portrait work.
+
+Key elements:
+• Natural diffused lighting
+• Warm color palette
+• Professional composition
+• Authentic expression
+
+#ProfessionalPhotography #PortraitPhotography #PhotographyTips #VisualContent"
+
+${instruction ? '\nCUSTOM NOTES:\n' + instruction : ''}`;
+
+                case 'description':
+                    return baseAnalysis + `PRODUCT/SERVICE DESCRIPTION:
+
+JUDUL:
+Professional Golden Hour Portrait Photography
+
+DESKRIPSI SINGKAT:
+Tangkap momen terbaik Anda dengan fotografi portrait profesional yang memanfaatkan keindahan golden hour lighting untuk hasil yang warm, natural, dan memukau.
+
+DESKRIPSI LENGKAP:
+Layanan fotografi portrait profesional kami menghadirkan:
+
+✨ KEUNGGULAN:
+• Natural lighting expertise - Menggunakan cahaya alami golden hour untuk hasil terbaik
+• Professional composition - Menerapkan rule of thirds dan prinsip fotografi profesional
+• High-quality equipment - DSLR dengan lens prime untuk ketajaman maksimal
+• Color grading expertise - Warm tones yang seimbang dan natural
+• Retouching profesional - Subtle enhancement yang mempertahankan naturalness
+
+📸 YANG ANDA DAPATKAN:
+• 20-30 edited high-resolution photos
+• Natural color grading dengan warm tones
+• Professional retouching
+• Multiple poses dan angles
+• Golden hour timing untuk lighting terbaik
+• Online gallery untuk download
+
+🎯 COCOK UNTUK:
+• Professional headshots
+• Personal branding content
+• Social media content creators
+• Corporate profiles
+• Portfolio photography
+
+💫 HASIL:
+Foto berkualitas tinggi yang menampilkan Anda dalam cahaya terbaik (literally!), dengan komposisi profesional dan editing yang subtle namun impactful.
+
+${instruction ? '\n📝 ADDITIONAL INFO:\n' + instruction : ''}
+
+Hubungi kami untuk booking session Anda!`;
+
+                default:
+                    return baseAnalysis + 'Analisa detail gambar Anda.';
+            }
+        }
+
+        // TAB 2: GENERATOKU
+        function handleGeneratokuUpload(event) {
+            handleGeneratokuFiles(event.target.files);
+        }
+
+        function handleGeneratokuFiles(files) {
+            const preview = document.getElementById('generatokuPreview');
+            
+            Array.from(files).forEach((file, index) => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        generatokuImages.push(e.target.result);
+                        const item = document.createElement('div');
+                        item.className = 'preview-item';
+                        const currentIndex = generatokuImages.length - 1;
+                        item.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button class="remove-btn" onclick="removeGeneratokuImage(${currentIndex})">×</button>
+                        `;
+                        preview.appendChild(item);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function removeGeneratokuImage(index) {
+            generatokuImages.splice(index, 1);
+            const preview = document.getElementById('generatokuPreview');
+            preview.innerHTML = '';
+            generatokuImages.forEach((img, i) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.innerHTML = `
+                    <img src="${img}" alt="Preview">
+                    <button class="remove-btn" onclick="removeGeneratokuImage(${i})">×</button>
+                `;
+                preview.appendChild(item);
+            });
+        }
+
+        async function generateImage() {
+            const prompt = document.getElementById('generatokuPrompt').value;
+            
+            if (!prompt) {
+                alert('⚠️ Silakan masukkan prompt/instruksi!');
+                return;
+            }
+
+            document.getElementById('loadingGeneratoku').classList.add('show');
+            document.getElementById('resultGeneratoku').classList.remove('show');
+
+            // Get all settings
+            const settings = {
+                prompt: prompt,
+                aspectRatio: document.getElementById('aspectRatio').value,
+                numImages: document.getElementById('numImages').value,
+                style: document.getElementById('imageStyle').value,
+                camera: document.getElementById('cameraType').value,
+                addNoise: document.getElementById('addNoise').checked,
+                filmGrain: document.getElementById('filmGrain').checked,
+                colorVariation: document.getElementById('colorVariation').checked,
+                imperfections: document.getElementById('imperfections').checked,
+                quality: document.getElementById('qualityLevel').value,
+                creativity: document.getElementById('creativityLevel').value,
+                lighting: document.getElementById('lighting').value,
+                hasReference: generatokuImages.length > 0
+            };
+
+            setTimeout(() => {
+                const enhancedPrompt = buildEnhancedPrompt(settings);
+                
+                document.getElementById('generatokuPromptResult').textContent = enhancedPrompt;
+                document.getElementById('generatokuImageResult').innerHTML = `
+                    <p><strong>Simulasi Generate:</strong></p>
+                    <p>✅ Akan generate ${settings.numImages} gambar dengan aspect ratio ${settings.aspectRatio}</p>
+                    <p>📸 Style: ${settings.style}</p>
+                    <p>🎥 Camera: ${settings.camera}</p>
+                    <p>💡 Lighting: ${settings.lighting}</p>
+                    <p>⚙️ Quality: ${settings.quality}%</p>
+                    <p>🎨 Creativity: ${settings.creativity}%</p>
+                    ${settings.hasReference ? `<p>🖼️ Menggunakan ${generatokuImages.length} gambar referensi</p>` : ''}
+                    <br>
+                    <p><em>Dalam implementasi real, di sini akan muncul gambar hasil generate dari API</em></p>
+                `;
+                
+                document.getElementById('loadingGeneratoku').classList.remove('show');
+                document.getElementById('resultGeneratoku').classList.add('show');
+            }, 2500);
+        }
+
+        function buildEnhancedPrompt(settings) {
+            let prompt = settings.prompt;
+            
+            // Add style
+            prompt += `, ${settings.style} style`;
+            
+            // Add camera if not default
+            if (settings.camera !== 'none') {
+                const cameraDetails = {
+                    'dslr': 'shot with professional DSLR camera',
+                    '50mm': 'shot with 50mm f/1.8 lens',
+                    '85mm': 'shot with 85mm f/1.4 portrait lens',
+                    'wide': 'shot with 24mm wide angle lens',
+                    'macro': 'shot with macro lens, extreme detail',
+                    'telephoto': 'shot with 200mm telephoto lens',
+                    'fisheye': 'shot with fisheye lens'
+                };
+                prompt += `, ${cameraDetails[settings.camera]}`;
+            }
+            
+            // Add lighting
+            const lightingDetails = {
+                'natural': 'natural lighting',
+                'golden-hour': 'golden hour warm lighting',
+                'blue-hour': 'blue hour soft lighting',
+                'studio': 'professional studio lighting setup',
+                'dramatic': 'dramatic lighting with strong shadows',
+                'soft': 'soft diffused lighting',
+                'backlight': 'backlit with rim lighting'
+            };
+            prompt += `, ${lightingDetails[settings.lighting]}`;
+            
+            // Add anti-AI detection features
+            let antiAI = [];
+            if (settings.addNoise) antiAI.push('natural sensor noise');
+            if (settings.filmGrain) antiAI.push('subtle film grain texture');
+            if (settings.colorVariation) antiAI.push('natural color variation');
+            if (settings.imperfections) antiAI.push('minor natural imperfections');
+            
+            if (antiAI.length > 0) {
+                prompt += `, ${antiAI.join(', ')}`;
+            }
+            
+            // Add quality descriptors based on quality level
+            if (settings.quality > 80) {
+                prompt += ', ultra high quality, 8k resolution, extremely detailed';
+            } else if (settings.quality > 60) {
+                prompt += ', high quality, 4k resolution, detailed';
+            }
+            
+            // Add photorealistic elements
+            prompt += ', photorealistic, authentic, genuine, real photograph characteristics';
+            
+            // Add technical details
+            prompt += `, aspect ratio ${settings.aspectRatio}`;
+            
+            // Negative prompt
+            const negativePrompt = `artificial, synthetic, obviously AI generated, plastic looking, oversaturated, overprocessed, fake, unrealistic lighting, perfect symmetry, too smooth, no texture, digital artifacts, watermark`;
+            
+            return `POSITIVE PROMPT:\n${prompt}\n\nNEGATIVE PROMPT:\n${negativePrompt}\n\nSETTINGS:\n- Number of images: ${settings.numImages}\n- Quality level: ${settings.quality}%\n- Creativity: ${settings.creativity}%\n- Reference images: ${settings.hasReference ? generatokuImages.length : 0}`;
+        }
+
+        // TAB 3: VIDEO GENERATOR
+        function handleVideoUpload(event) {
+            handleVideoFiles(event.target.files);
+        }
+
+        function handleVideoFiles(files) {
+            const preview = document.getElementById('videoPreview');
+            
+            Array.from(files).forEach((file, index) => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        videoImages.push(e.target.result);
+                        const item = document.createElement('div');
+                        item.className = 'preview-item';
+                        const currentIndex = videoImages.length - 1;
+                        item.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button class="remove-btn" onclick="removeVideoImage(${currentIndex})">×</button>
+                        `;
+                        preview.appendChild(item);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        function removeVideoImage(index) {
+            videoImages.splice(index, 1);
+            const preview = document.getElementById('videoPreview');
+            preview.innerHTML = '';
+            videoImages.forEach((img, i) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.innerHTML = `
+                    <img src="${img}" alt="Preview">
+                    <button class="remove-btn" onclick="removeVideoImage(${i})">×</button>
+                `;
+                preview.appendChild(item);
+            });
+        }
+
+        function updateVideoPlatform() {
+            const platform = document.getElementById('videoPlatform').value;
+            const platformNames = {
+                'universal': 'Universal',
+                'omniflash': 'Omniflash',
+                'seedance': 'Seedance',
+                'runway': 'Runway Gen-3',
+                'pika': 'Pika Labs'
+            };
+            document.getElementById('platformName').textContent = platformNames[platform];
+        }
+
+        async function generateVideoPrompt() {
+            const instruction = document.getElementById('videoInstruction').value;
+            
+            if (!instruction) {
+                alert('⚠️ Silakan masukkan instruksi/deskripsi video!');
+                return;
+            }
+
+            document.getElementById('loadingVideo').classList.add('show');
+            document.getElementById('resultVideo').classList.remove('show');
+
+            const settings = {
+                instruction: instruction,
+                platform: document.getElementById('videoPlatform').value,
+                aspectRatio: document.getElementById('videoAspectRatio').value,
+                duration: document.getElementById('videoDuration').value,
+                cameraMovement: document.getElementById('cameraMovement').value,
+                style: document.getElementById('videoStyle').value,
+                motionIntensity: document.getElementById('motionIntensity').value,
+                fps: document.getElementById('videoFps').value,
+                transition: document.getElementById('transitionType').value,
+                motionBlur: document.getElementById('addMotionBlur').checked,
+                stabilization: document.getElementById('stabilization').checked,
+                hasImages: videoImages.length > 0
+            };
+
+            setTimeout(() => {
+                const videoPrompt = buildVideoPrompt(settings);
+                
+                document.getElementById('videoPromptResult').textContent = videoPrompt;
+                document.getElementById('loadingVideo').classList.remove('show');
+                document.getElementById('resultVideo').classList.add('show');
+            }, 2000);
+        }
+
+        function buildVideoPrompt(settings) {
+            let prompt = '';
+            
+            // Platform-specific formatting
+            switch(settings.platform) {
+                case 'omniflash':
+                    prompt = buildOmniflashPrompt(settings);
+                    break;
+                case 'seedance':
+                    prompt = buildSeedancePrompt(settings);
+                    break;
+                case 'runway':
+                    prompt = buildRunwayPrompt(settings);
+                    break;
+                case 'pika':
+                    prompt = buildPikaPrompt(settings);
+                    break;
+                default:
+                    prompt = buildUniversalPrompt(settings);
+            }
+            
+            return prompt;
+        }
+
+        function buildUniversalPrompt(settings) {
+            let prompt = `VIDEO GENERATION PROMPT (Universal Format)
+
+DESCRIPTION:
+${settings.instruction}
+
+TECHNICAL SPECIFICATIONS:
+- Duration: ${settings.duration} seconds
+- Aspect Ratio: ${settings.aspectRatio}
+- FPS: ${settings.fps}
+- Style: ${settings.style}
+
+CAMERA SETTINGS:
+- Movement: ${getCameraMovementDescription(settings.cameraMovement)}
+- Motion Intensity: ${settings.motionIntensity}%
+${settings.stabilization ? '- Camera Stabilization: Enabled' : ''}
+
+VISUAL EFFECTS:
+${settings.motionBlur ? '- Natural motion blur enabled' : '- No motion blur'}
+${settings.transition !== 'none' ? `- Transition: ${settings.transition}` : '- No transitions'}
+
+${settings.hasImages ? `REFERENCE IMAGES: ${videoImages.length} images provided for visual reference and style matching\n` : ''}
+
+CREATIVE DIRECTION:
+Create a ${settings.style} video with ${getCameraMovementDescription(settings.cameraMovement)}. The motion should be ${getMotionDescription(settings.motionIntensity)}. Maintain high production quality with natural-looking movement and professional ${settings.style} aesthetic.
+
+Ensure the final output looks authentic and professionally produced, avoiding artificial or overly digital appearance.`;
+
+            return prompt;
+        }
+
+        function buildOmniflashPrompt(settings) {
+            return `[OMNIFLASH FORMAT]
+
+prompt: "${settings.instruction}, ${settings.style} style, ${getCameraMovementDescription(settings.cameraMovement)}"
+
+parameters:
+{
+  "duration": ${settings.duration},
+  "aspect_ratio": "${settings.aspectRatio}",
+  "fps": ${settings.fps},
+  "camera_motion": "${settings.cameraMovement}",
+  "motion_strength": ${parseInt(settings.motionIntensity) / 100},
+  "style": "${settings.style}",
+  "quality": "high",
+  "motion_blur": ${settings.motionBlur},
+  "stabilization": ${settings.stabilization}
+  ${settings.hasImages ? `,\n  "reference_images": ${videoImages.length}` : ''}
+}
+
+negative_prompt: "static, boring, low quality, artificial, fake movement, jittery, unstable, watermark"`;
+        }
+
+        function buildSeedancePrompt(settings) {
+            return `[SEEDANCE FORMAT]
+
+Video Description:
+${settings.instruction}
+
+Style: ${settings.style}
+Camera Movement: ${settings.cameraMovement}
+Duration: ${settings.duration}s
+Aspect Ratio: ${settings.aspectRatio}
+FPS: ${settings.fps}
+
+Motion Settings:
+- Intensity: ${settings.motionIntensity}%
+- Motion Blur: ${settings.motionBlur ? 'Yes' : 'No'}
+- Stabilization: ${settings.stabilization ? 'Yes' : 'No'}
+
+${settings.transition !== 'none' ? `Transition Type: ${settings.transition}\n` : ''}
+${settings.hasImages ? `Reference Images: ${videoImages.length} images\n` : ''}
+
+Quality: Maximum
+Output: Professional ${settings.style} video with natural movement
+
+Creative Notes:
+${getMotionDescription(settings.motionIntensity)} motion with ${getCameraMovementDescription(settings.cameraMovement)}. Professional production quality.`;
+        }
+
+        function buildRunwayPrompt(settings) {
+            return `[RUNWAY GEN-3 FORMAT]
+
+"${settings.instruction}"
+
+Camera: ${getCameraMovementDescription(settings.cameraMovement)}
+Style: ${settings.style}
+Duration: ${settings.duration}s
+Motion: ${getMotionDescription(settings.motionIntensity)}
+
+Settings:
+- Aspect Ratio: ${settings.aspectRatio}
+- FPS: ${settings.fps}
+- Motion Blur: ${settings.motionBlur ? 'Natural' : 'None'}
+${settings.stabilization ? '- Stabilized footage' : ''}
+
+${settings.hasImages ? `Init Images: ${videoImages.length} reference images\n` : ''}
+
+Quality: High-fidelity, professional grade
+Aesthetic: ${settings.style}, cinematic, natural movement`;
+        }
+
+        function buildPikaPrompt(settings) {
+            return `[PIKA LABS FORMAT]
+
+/create prompt: ${settings.instruction}, ${settings.style} cinematography, ${getCameraMovementDescription(settings.cameraMovement)}
+
+--ar ${settings.aspectRatio.replace(':', '-')}
+--fps ${settings.fps}
+--motion ${settings.motionIntensity}
+--camera ${settings.cameraMovement}
+${settings.motionBlur ? '--motion-blur' : ''}
+${settings.stabilization ? '--stabilize' : ''}
+
+Style: ${settings.style}
+Duration: ${settings.duration}s
+Quality: Maximum
+
+${settings.hasImages ? `Reference: ${videoImages.length} images attached\n` : ''}
+
+Negative: static, low quality, artificial, fake movement, watermark, text`;
+        }
+
+        function getCameraMovementDescription(movement) {
+            const descriptions = {
+                'static': 'static camera with no movement',
+                'pan-left': 'smooth pan left camera movement',
+                'pan-right': 'smooth pan right camera movement',
+                'zoom-in': 'gradual zoom in movement',
+                'zoom-out': 'gradual zoom out movement',
+                'dolly': 'dolly push/pull movement',
+                'orbit': 'orbital camera movement around subject',
+                'crane': 'crane shot with vertical movement'
+            };
+            return descriptions[movement] || movement;
+        }
+
+        function getMotionDescription(intensity) {
+            const value = parseInt(intensity);
+            if (value < 30) return 'subtle and gentle';
+            if (value < 60) return 'moderate and smooth';
+            if (value < 80) return 'dynamic and energetic';
+            return 'intense and dramatic';
+        }
+
+        // Utility Functions
+        function copyResult(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Berhasil di-copy ke clipboard!');
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('settingsModal');
+            if (event.target === modal) {
+                closeSettings();
+            }
+        }
+    </script>
+</body>
+</html>
